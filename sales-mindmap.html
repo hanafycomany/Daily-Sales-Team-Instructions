@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Daily Sales Team Instructions</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: #f4f5f7;
+    min-height: 100vh;
+    padding: 32px 20px 60px;
+  }
+
+  h1.page-title {
+    text-align: center;
+    font-size: 1.7rem;
+    font-weight: 800;
+    color: #1a1a2e;
+    margin-bottom: 36px;
+    letter-spacing: -0.5px;
+  }
+
+  /* ── layout grid ── */
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  /* ── column card ── */
+  .col {
+    background: #fff;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,.08);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .col-header {
+    padding: 16px 20px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .col-header .icon {
+    font-size: 1.3rem;
+    line-height: 1;
+  }
+
+  .col-header h2 {
+    font-size: 0.95rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  /* colour themes */
+  .blue  .col-header { background: #dbeafe; color: #1d4ed8; }
+  .green .col-header { background: #dcfce7; color: #166534; }
+  .amber .col-header { background: #fef3c7; color: #92400e; }
+  .purple .col-header { background: #ede9fe; color: #5b21b6; }
+
+  /* ── flow inside a column ── */
+  .flow {
+    padding: 18px 20px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    flex: 1;
+  }
+
+  /* ── node box ── */
+  .node {
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 0.84rem;
+    line-height: 1.45;
+    position: relative;
+    transition: transform .15s, box-shadow .15s;
+    cursor: default;
+  }
+  .node:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(0,0,0,.1);
+    z-index: 1;
+  }
+
+  .node strong { display: block; font-size: 0.88rem; margin-bottom: 2px; }
+  .node span   { color: #555; }
+
+  /* colours per branch */
+  .blue  .node { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a5f; }
+  .green .node { background: #f0fdf4; border: 1px solid #bbf7d0; color: #14532d; }
+  .amber .node { background: #fffbeb; border: 1px solid #fde68a; color: #78350f; }
+  .purple .node { background: #f5f3ff; border: 1px solid #ddd6fe; color: #3b0764; }
+
+  /* ── decision diamond ── */
+  .decision {
+    align-self: center;
+    background: #fff;
+    border: 2px solid #94a3b8;
+    border-radius: 6px;
+    transform: rotate(45deg);
+    width: 44px; height: 44px;
+    display: flex; align-items: center; justify-content: center;
+    margin: 4px 0;
+    flex-shrink: 0;
+  }
+  .decision span {
+    transform: rotate(-45deg);
+    font-size: 0.62rem;
+    font-weight: 700;
+    color: #374151;
+    text-align: center;
+    line-height: 1.2;
+    display: block;
+    width: 56px;
+  }
+
+  /* ── branch split row ── */
+  .split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 0;
+  }
+  .split-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-align: center;
+    padding: 3px 0 5px;
+    letter-spacing: 0.05em;
+  }
+  .yes-label { color: #16a34a; }
+  .no-label  { color: #dc2626; }
+
+  /* ── arrow connector ── */
+  .arrow {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 22px;
+    color: #94a3b8;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+    user-select: none;
+  }
+
+  /* ── tag badge ── */
+  .tag {
+    display: inline-block;
+    background: #fee2e2;
+    color: #b91c1c;
+    font-size: 0.68rem;
+    font-weight: 700;
+    border-radius: 4px;
+    padding: 1px 6px;
+    margin-top: 4px;
+  }
+  .tag.ok {
+    background: #dcfce7;
+    color: #166534;
+  }
+
+  /* ── warning note ── */
+  .warning {
+    background: #fff7ed;
+    border-left: 3px solid #f97316;
+    border-radius: 0 8px 8px 0;
+    padding: 9px 12px;
+    font-size: 0.8rem;
+    color: #7c2d12;
+    line-height: 1.4;
+  }
+
+  /* ── full-width root card ── */
+  .root-card {
+    max-width: 1100px;
+    margin: 0 auto 28px;
+    background: #1a1a2e;
+    border-radius: 16px;
+    padding: 20px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    box-shadow: 0 4px 16px rgba(0,0,0,.18);
+  }
+  .root-card h2 {
+    color: #fff;
+    font-size: 1.25rem;
+    font-weight: 800;
+  }
+  .root-card p {
+    color: #94a3b8;
+    font-size: 0.82rem;
+    margin-top: 4px;
+  }
+  .root-card .pills {
+    display: flex; gap: 8px; flex-wrap: wrap;
+  }
+  .pill {
+    background: rgba(255,255,255,.12);
+    color: #e2e8f0;
+    border-radius: 20px;
+    padding: 5px 14px;
+    font-size: 0.76rem;
+    font-weight: 600;
+  }
+
+  /* responsive */
+  @media(max-width: 700px){
+    .grid { grid-template-columns: 1fr; }
+    .root-card { flex-direction: column; align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+
+<h1 class="page-title">Daily Sales Team Instructions</h1>
+
+<!-- Root card -->
+<div class="root-card">
+  <div>
+    <h2>🎯 Hanafy Sales Flow</h2>
+    <p>Every team member follows this process — every single day.</p>
+  </div>
+  <div class="pills">
+    <span class="pill">📋 Daily Tasks</span>
+    <span class="pill">✅ Pre-Contact</span>
+    <span class="pill">🌐 Website Leads</span>
+    <span class="pill">📸 Instagram Leads</span>
+  </div>
+</div>
+
+<!-- 4-column grid -->
+<div class="grid">
+
+  <!-- ── COLUMN 1: Daily Tasks ── -->
+  <div class="col blue">
+    <div class="col-header">
+      <span class="icon">📋</span>
+      <h2>Daily Tasks</h2>
+    </div>
+    <div class="flow">
+
+      <div class="node">
+        <strong>Contact ≥ 20 Clients / Day</strong>
+        <span>From the lead sheet — about the <b>Belen course</b></span>
+      </div>
+
+      <div class="arrow">↓</div>
+
+      <div class="node">
+        <strong>Update the Sheet</strong>
+        <span>Log: date of contact + what happened in the conversation</span>
+      </div>
+
+      <div class="arrow">↓</div>
+
+      <div class="node">
+        <strong>Check Abandoned Carts</strong>
+        <span>Visit <b>Hanafy.com</b> → orders section every day</span>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── COLUMN 2: Pre-Contact Checklist ── -->
+  <div class="col green">
+    <div class="col-header">
+      <span class="icon">✅</span>
+      <h2>Before Contacting Any Client</h2>
+    </div>
+    <div class="flow">
+
+      <div class="node">
+        <strong>Check Instagram (if available)</strong>
+        <span>Review their profile before reaching out</span>
+      </div>
+
+      <div class="arrow">↓</div>
+
+      <div class="node">
+        <strong>Check Purchase History</strong>
+        <span>Have they bought <em>any</em> course from us before?</span>
+      </div>
+
+      <div class="arrow">↓</div>
+
+      <div class="node">
+        <strong>Check Specific Course</strong>
+        <span>Did they already order the course you're selling?</span>
+      </div>
+
+      <div class="arrow">↓</div>
+
+      <div class="node">
+        <strong>Match Their Language</strong>
+        <span>Use client code → Google search → communicate in their language</span>
+      </div>
+
+      <div class="arrow">↓</div>
+
+      <div class="warning">
+        ⚠️ <b>ChatGPT = Brainstorming ONLY</b><br/>
+        Never use AI to reply directly. If stuck → post in team chat for help.
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── COLUMN 3: Case 1 – Website Leads ── -->
+  <div class="col amber">
+    <div class="col-header">
+      <span class="icon">🌐</span>
+      <h2>Case 1 — Website Form Leads</h2>
+    </div>
+    <div class="flow">
+
+      <div class="node">
+        <strong>New Lead Appears</strong>
+        <span>Check the information they submitted in the form</span>
+      </div>
+
+      <div class="arrow">↓</div>
+
+      <div class="node">
+        <strong>Check Orders Section</strong>
+        <span>Did they already buy the course?</span>
+      </div>
+
+      <div class="arrow">↓</div>
+
+      <div class="decision"><span>Bought?</span></div>
+
+      <div class="split">
+        <div>
+          <div class="split-label yes-label">✅ YES</div>
+          <div class="node">
+            <strong>Send Follow-Up</strong>
+            <span>"Did you receive our email with the useful materials to help you get started?"</span>
+            <span class="tag ok">Nurture</span>
+          </div>
+        </div>
+        <div>
+          <div class="split-label no-label">❌ NO</div>
+          <div class="node">
+            <strong>Search on Instagram</strong>
+            <span>Find profile → genuine compliment → open conversation</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="arrow">↓</div>
+
+      <div class="node">
+        <strong>Ask the Key Question</strong>
+        <span>"We saw you tried to buy but didn't complete it — what stopped you?"</span>
+        <span class="tag">Listen &amp; Solve</span>
+      </div>
+
+      <div class="arrow">↓</div>
+
+      <div class="node">
+        <strong>Handle Objection → Close</strong>
+        <span>Understand the reason, solve the issue, guide them to complete the purchase</span>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── COLUMN 4: Case 2 – Instagram Commenters ── -->
+  <div class="col purple">
+    <div class="col-header">
+      <span class="icon">📸</span>
+      <h2>Case 2 — Instagram Commenters</h2>
+    </div>
+    <div class="flow">
+
+      <div class="node">
+        <strong>Lead: Commented on Our Video</strong>
+        <span>Spotted via Instagram activity</span>
+      </div>
+
+      <div class="arrow">↓</div>
+
+      <div class="node">
+        <strong>Review Their Instagram Profile</strong>
+        <span>Look for something genuine to compliment</span>
+      </div>
+
+      <div class="arrow">↓</div>
+
+      <div class="node">
+        <strong>Open with a Compliment</strong>
+        <span>Start the DM conversation naturally — not salesy</span>
+      </div>
+
+      <div class="arrow">↓</div>
+
+      <div class="node">
+        <strong>Check Database</strong>
+        <span>Website or Excel sheet — are they already a client?</span>
+      </div>
+
+      <div class="arrow">↓</div>
+
+      <div class="decision"><span>Existing Client?</span></div>
+
+      <div class="split">
+        <div>
+          <div class="split-label yes-label">✅ YES</div>
+          <div class="node">
+            <strong>Follow-Up Flow</strong>
+            <span>Check which course they have → upsell or support</span>
+            <span class="tag ok">Retain</span>
+          </div>
+        </div>
+        <div>
+          <div class="split-label no-label">❌ NO</div>
+          <div class="node">
+            <strong>Qualify &amp; Guide</strong>
+            <span>Ask questions → understand their needs → recommend the right course → close</span>
+            <span class="tag">Convert</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div><!-- /grid -->
+
+</body>
+</html>
